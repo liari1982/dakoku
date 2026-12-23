@@ -15,8 +15,6 @@
     .hero { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 18px; display: grid; gap: 14px; }
     .meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; gap: 8px; }
     .meta-right { display: flex; align-items: center; gap: 8px; }
-    .user-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
-    .user-bar input { width: 170px; border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 12px; }
     .pet-link {
       font-size: 12px; font-weight: 700; text-decoration: none;
       padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
@@ -66,6 +64,8 @@
     .danger { background: #ffebe9; color: var(--danger); }
     label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
     input, select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 13px; background: #fff; }
+    .user-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+    .user-row label { flex: 1; min-width: 180px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; padding: 12px; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 500px; background: #fff; border-radius: 16px; padding: 18px; display: grid; gap: 12px; }
@@ -84,11 +84,6 @@
           <a class="pet-link" href="./pet.html">育成へ</a>
           <span class="sync-pill" id="syncPill">同期：未設定</span>
         </div>
-      </div>
-      <div class="user-bar">
-        <span>ユーザーID:</span>
-        <input type="text" id="userIdInput" placeholder="例: liari1982" />
-        <button class="small" id="saveUserIdBtn" type="button">切替</button>
       </div>
       <div class="punch-grid">
         <button class="punch-btn btn-in" id="clockInBtn">出勤</button>
@@ -167,6 +162,12 @@
         <label>追加の休日（カンマ区切り YYYY-MM-DD）
           <input type="text" id="extraHolidays" placeholder="例：2026-12-30, 2026-12-31" />
         </label>
+        <div class="user-row">
+          <label>ユーザーID（切替）
+            <input type="text" id="userIdInput" placeholder="例: liari1982" />
+          </label>
+          <button class="small" id="saveUserIdBtn" type="button">切替</button>
+        </div>
       </div>
     </details>
   </div>
