@@ -12,7 +12,17 @@
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: grid; gap: 14px; }
     .top { display: flex; justify-content: space-between; align-items: center; }
     .back { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--primary); }
-    .stage { height: 190px; border-radius: 16px; border: 1px solid var(--border); background: linear-gradient(180deg, #fffdf9 0%, #f4efe8 100%); display: flex; align-items: center; justify-content: center; }
+    .stage {
+      min-height: 240px; border-radius: 16px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, #fffdf9 0%, #f4efe8 100%);
+      display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden;
+    }
+    .stage img {
+      max-width: 100%; max-height: 260px; width: auto; height: auto;
+      border-radius: 14px; object-fit: contain; transition: filter .25s ease, transform .25s ease;
+    }
+    .stage img.sad { filter: grayscale(0.75) brightness(0.92); }
+    .stage img.worried { filter: saturate(0.8) contrast(1.04); }
     .name-row { display: flex; justify-content: space-between; align-items: baseline; }
     .name { font-size: 22px; font-weight: 800; }
     .lv { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; }
@@ -35,7 +45,7 @@
       </div>
       <div class="stage" id="stage"></div>
       <div class="name-row">
-        <span class="name" id="name">こぐまモル</span>
+        <span class="name" id="name">ちびモル</span>
         <span class="lv" id="lv">Lv.1</span>
       </div>
       <div class="mood" id="mood"></div>
@@ -51,20 +61,22 @@
     const SUPABASE_ANON_KEY = "sb_publishable_EzkGHdAjlfirGeaYVaTAGA_SQ1r1LO_";
     const USER_ID = "liari1982";
     const LOG_KEY = "punch_only_logs_v10", SET_KEY = "punch_only_settings_v10";
-    const DOW_JP = ["日", "月", "火", "水", "木", "金", "土"];
+
     const JP_HOLIDAYS = new Set([
       "2026-01-01", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20",
       "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06",
       "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23",
       "2026-10-12", "2026-11-03", "2026-11-23",
     ]);
+
     const STAGES = [
-      { lv: 1, name: "ちびモル", minXp: 0, nextXp: 600 },
-      { lv: 2, name: "おやつモル", minXp: 600, nextXp: 1800 },
-      { lv: 3, name: "リボンモル", minXp: 1800, nextXp: 3600 },
-      { lv: 4, name: "マスターモル", minXp: 3600, nextXp: 6000 },
-      { lv: 5, name: "ロイヤルモル", minXp: 6000, nextXp: 9999 },
+      { lv: 1, name: "ちびモル", minXp: 0, nextXp: 600, img: "./assets/moru_lv1.jpg" },
+      { lv: 2, name: "おやつモル", minXp: 600, nextXp: 1800, img: "./assets/moru_lv2.jpg" },
+      { lv: 3, name: "リボンモル", minXp: 1800, nextXp: 3600, img: "./assets/moru_lv3.jpg" },
+      { lv: 4, name: "マスターモル", minXp: 3600, nextXp: 6000, img: "./assets/moru_lv4.jpg" },
+      { lv: 5, name: "ロイヤルモル", minXp: 6000, nextXp: 9999, img: "./assets/moru_lv5.jpg" },
     ];
+
     const toMin = (hm) => { if (!hm) return null; const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
     const pad = (n) => String(n).padStart(2, "0");
     const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -118,15 +130,15 @@
       const todayRow = logs[today];
       const missing = countMissingThisMonth(logs, today);
 
-      let mood = "キュッキュッ！今日も出勤ありがとう！", sad = false, worried = false;
+      let mood = "キュッキュッ！今日も出勤ありがとう！", cls = "";
       if (todayRow?.workType === "absent") {
         mood = "休んじゃった…おやつおあずけ（連続出勤リセット）";
-        sad = true;
+        cls = "sad";
       } else if (todayRow?.workType === "paid_leave") {
         mood = "有給で牧草タイム中。明日はまた進もう！";
       } else if (missing > 0) {
         mood = `未報告が${missing}日あるよ…プイッ！`;
-        worried = true;
+        cls = "worried";
       } else if (todayRow?.inTime) {
         mood = "バッチリ出勤！毛並みツヤツヤ！";
       }
@@ -144,46 +156,7 @@
         cur.setDate(cur.getDate() - 1);
       }
 
-      const brown = sad ? "#8d7b6f" : "#a46b3e";
-      const white = sad ? "#e5e7eb" : "#ffffff";
-      const cheek = sad ? "#cbd5e1" : "#f9a8d4";
-
-      const eyes = sad
-        ? `<path d="M46 56 Q52 51 58 56" stroke="#292524" stroke-width="3" fill="none" stroke-linecap="round"/>
-           <path d="M68 56 Q74 51 80 56" stroke="#292524" stroke-width="3" fill="none" stroke-linecap="round"/>
-           <path d="M56 71 Q63 66 70 71" stroke="#292524" stroke-width="3" fill="none" stroke-linecap="round"/>`
-        : worried
-        ? `<circle cx="52" cy="55" r="4" fill="#292524"/><circle cx="74" cy="55" r="4" fill="#292524"/>
-           <path d="M55 70 L71 69" stroke="#292524" stroke-width="3" stroke-linecap="round"/>`
-        : `<circle cx="52" cy="54" r="4.2" fill="#292524"/><circle cx="74" cy="54" r="4.2" fill="#292524"/>
-           <circle cx="53.5" cy="52.5" r="1.5" fill="#fff"/><circle cx="75.5" cy="52.5" r="1.5" fill="#fff"/>
-           <path d="M56 66 Q63 72 70 66" stroke="#292524" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-
-      const accessory = st.lv >= 4
-        ? `<polygon points="48,26 56,12 63,24 70,12 78,26" fill="#f59e0b" stroke="#92400e" stroke-width="2.5"/>`
-        : st.lv >= 3
-        ? `<path d="M53 79 L63 73 L73 79 L63 85 Z" fill="#ef4444"/>`
-        : st.lv >= 2
-        ? `<ellipse cx="96" cy="64" rx="10" ry="6" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>`
-        : "";
-
-      stage.innerHTML = `
-        <svg width="170" height="150" viewBox="0 0 130 100">
-          <!-- 耳 -->
-          <ellipse cx="38" cy="40" rx="11" ry="8" fill="${white}" stroke="#292524" stroke-width="2.5"/>
-          <ellipse cx="88" cy="36" rx="11" ry="8" fill="${brown}" stroke="#292524" stroke-width="2.5"/>
-          <!-- 胴体（茶色×白ぶち） -->
-          <ellipse cx="64" cy="60" rx="38" ry="27" fill="${brown}" stroke="#292524" stroke-width="3"/>
-          <path d="M28 60 C28 43, 47 36, 56 49 C62 58, 56 80, 40 83 C32 80, 28 70, 28 60 Z" fill="${white}"/>
-          <!-- ほっぺ・鼻 -->
-          <ellipse cx="44" cy="63" rx="6" ry="4" fill="${cheek}" opacity="0.8"/>
-          <ellipse cx="82" cy="63" rx="6" ry="4" fill="${cheek}" opacity="0.8"/>
-          <ellipse cx="63" cy="61" rx="4.5" ry="3" fill="#451a03"/>
-          ${eyes}
-          ${accessory}
-        </svg>
-      `;
-
+      stage.innerHTML = `<img src="${st.img}" alt="${st.name}" class="${cls}" />`;
       name.textContent = st.name;
       lv.textContent = `Lv.${st.lv}`;
       document.getElementById("mood").textContent = mood;
