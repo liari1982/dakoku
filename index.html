@@ -3,831 +3,122 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>打刻</title>
+  <title>育成</title>
   <style>
-    :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1f2328;
-      --muted: #57606a;
-      --border: #d0d7de;
-      --primary: #0969da;
-      --ok: #1a7f37;
-      --warn: #9a6700;
-      --danger: #cf222e;
-    }
+    :root { --bg: #f6f7f9; --card: #ffffff; --text: #1f2328; --muted: #57606a; --border: #d0d7de; --primary: #0969da; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 18px;
-    }
-    .wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
-    .hero {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px 18px;
-      display: grid;
-      gap: 14px;
-    }
-    .meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      color: var(--muted);
-      font-size: 13px;
-      gap: 8px;
-    }
-    .sync-pill {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f6f7f9;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .sync-pill.ok { background: #dafbe1; color: var(--ok); border-color: #aceebb; }
-    .sync-pill.warn { background: #fff8c5; color: var(--warn); border-color: #d4a72c; }
-    .sync-pill.err { background: #ffebe9; color: var(--danger); border-color: #ff8182; }
-    .punch-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .punch-btn {
-      border: 0;
-      border-radius: 16px;
-      padding: 34px 12px;
-      font-size: 24px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      transition: transform .06s ease;
-    }
-    .punch-btn:active { transform: scale(0.98); }
-    .btn-in { background: var(--primary); }
-    .btn-out { background: #24292f; }
-    .status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--muted);
-      min-height: 28px;
-    }
-    .undo-btn {
-      border: 1px solid var(--border);
-      background: #fff8c5;
-      color: var(--warn);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-    }
-    .undo-btn.show { display: inline-block; }
-    details {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-    summary {
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      list-style: none;
-    }
-    summary::-webkit-details-marker { display: none; }
-    .details-body { margin-top: 14px; display: grid; gap: 14px; }
-    .box {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #fafbfc;
-      display: grid;
-      gap: 10px;
-    }
-    .box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .box-title { font-size: 12px; font-weight: 700; color: var(--text); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
-    .seg button {
-      border: 1px solid var(--border);
-      background: #f3f4f6;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .seg button.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .stat { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafbfc; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; background: var(--bg); color: var(--text); padding: 18px; }
+    .wrap { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: grid; gap: 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; }
+    .back { text-decoration: none; font-size: 13px; font-weight: 700; color: var(--primary); }
+    .stage { height: 180px; border-radius: 16px; border: 1px solid var(--border); background: #f8fbff; display: flex; align-items: center; justify-content: center; }
+    .name-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .name { font-size: 22px; font-weight: 800; }
+    .lv { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #ddf4ff; color: var(--primary); }
+    .mood { font-size: 14px; color: var(--muted); }
+    .bar { height: 12px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0969da, #2da44e); transition: width .3s; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fafbfc; }
     .stat .k { font-size: 11px; color: var(--muted); }
-    .stat .v { font-size: 17px; font-weight: 700; margin-top: 2px; }
-    button.small {
-      border: 1px solid var(--border);
-      background: #f3f4f6;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.warn-sm {
-      border: 1px solid #d4a72c;
-      background: #fff8c5;
-      color: var(--warn);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.primary-sm { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .missing-list {
-      display: none;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      background: #fff;
-      gap: 6px;
-      max-height: 220px;
-      overflow-y: auto;
-    }
-    .missing-list.open { display: grid; }
-    .missing-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      padding: 4px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-    .missing-item:last-child { border-bottom: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 4px; text-align: left; }
-    .table-wrap { overflow-x: auto; }
-    .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .ok { background: #dafbe1; color: var(--ok); }
-    .warn { background: #fff8c5; color: var(--warn); }
-    .danger { background: #ffebe9; color: var(--danger); }
-    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    input, select { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 13px; background: #fff; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.45);
-      display: none; align-items: flex-end; justify-content: center; padding: 12px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 500px; background: #fff; border-radius: 16px; padding: 18px;
-      display: grid; gap: 12px;
-    }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      border: 1px solid var(--border); background: #f3f4f6; color: var(--text);
-      padding: 6px 11px; font-size: 12px; border-radius: 999px; cursor: pointer;
-    }
-    .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: #1f2328; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s;
-    }
-    .toast.show { opacity: 1; }
+    .stat .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+    button { border: 1px solid var(--border); background: #f3f4f6; color: var(--text); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <section class="hero">
-      <div class="meta">
-        <span><strong id="todayText"></strong> <span id="nowText"></span></span>
-        <span class="sync-pill" id="syncPill">同期：未設定</span>
+    <section class="card">
+      <div class="top">
+        <a class="back" href="./index.html">← 打刻画面へ戻る</a>
+        <button id="syncBtn" type="button">最新データに更新</button>
       </div>
-      <div class="punch-grid">
-        <button class="punch-btn btn-in" id="clockInBtn">出勤</button>
-        <button class="punch-btn btn-out" id="clockOutBtn">退勤</button>
+      <div class="stage" id="stage"></div>
+      <div class="name-row">
+        <span class="name" id="name">タマゴ</span>
+        <span class="lv" id="lv">Lv.1</span>
       </div>
-      <div class="status-bar">
-        <span id="todayStatus">本日の打刻：未登録</span>
-        <button class="undo-btn" id="undoBtn" type="button">取消（Undo）</button>
+      <div class="mood" id="mood"></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="grid">
+        <div class="stat"><div class="k">累計XP（実働分）</div><div class="v" id="xp">0</div></div>
+        <div class="stat"><div class="k">連続出勤</div><div class="v" id="streak">0日</div></div>
       </div>
     </section>
-
-    <details id="drawer">
-      <summary>手入力・区分切替・月次集計・CSV・Supabase同期・設定を開く</summary>
-      <div class="details-body">
-        <div class="row">
-          <button class="warn-sm" id="missingBtn" type="button">未報告 0件</button>
-          <div class="row">
-            <button class="small" id="pullSyncBtn" type="button">今すぐ同期</button>
-            <button class="small" id="sortToggleBtn" type="button">日付：昇順</button>
-            <button class="small" id="exportCsvBtn" type="button">CSV出力</button>
-          </div>
-        </div>
-        <div class="missing-list" id="missingList"></div>
-
-        <div class="box" id="manualBox">
-          <div class="box-head">
-            <div class="box-title">打刻忘れ・過去日手入力</div>
-            <button class="small" id="fillFixedBtn" type="button">定時</button>
-          </div>
-          <div class="grid-2">
-            <label>対象日 <input type="date" id="manualDate" /></label>
-            <label>区分
-              <select id="manualType">
-                <option value="normal">通常</option>
-                <option value="remote">在宅</option>
-                <option value="paid_leave">有給</option>
-                <option value="absent">欠勤</option>
-              </select>
-            </label>
-          </div>
-          <div class="grid-2">
-            <label>出勤時刻 <input type="time" id="manualIn" /></label>
-            <label>退勤時刻 <input type="time" id="manualOut" /></label>
-          </div>
-          <label>理由・メモ（任意）
-            <input type="text" id="manualReason" placeholder="例：打刻忘れ、電車遅延" />
-          </label>
-          <div class="row" style="justify-content:flex-end;">
-            <button class="small primary-sm" id="saveManualBtn" type="button">この内容で登録</button>
-          </div>
-        </div>
-
-        <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">本日の勤務区分</div>
-          <div class="seg" id="workTypeSeg">
-            <button type="button" data-type="normal">通常</button>
-            <button type="button" data-type="remote">在宅</button>
-            <button type="button" data-type="paid_leave">有給</button>
-            <button type="button" data-type="absent">欠勤</button>
-          </div>
-        </div>
-        <div class="row">
-          <input type="month" id="monthPicker" />
-        </div>
-        <div class="stats" id="statsBox"></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>日付</th><th>区分</th><th>出勤</th><th>退勤</th><th>実働</th><th>残業</th><th>理由</th></tr>
-            </thead>
-            <tbody id="logBody"></tbody>
-          </table>
-        </div>
-        <div class="row">
-          <label>定時出社 <input type="time" id="startTime" value="09:00" /></label>
-          <label>定時退社 <input type="time" id="endTime" value="18:00" /></label>
-          <label>猶予(分) <input type="number" id="graceMin" value="5" min="0" max="60" style="width:76px;" /></label>
-          <label>休憩(分) <input type="number" id="breakMin" value="60" min="0" max="240" style="width:76px;" /></label>
-        </div>
-        <label>追加の休日（カンマ区切り YYYY-MM-DD）
-          <input type="text" id="extraHolidays" placeholder="例：2026-12-30, 2026-12-31" />
-        </label>
-      </div>
-    </details>
   </div>
-
-  <div class="modal-backdrop" id="reasonModal">
-    <div class="modal">
-      <strong id="modalTitle" style="font-size:16px;">理由を入力</strong>
-      <div id="modalDesc" style="font-size:13px;color:var(--muted);"></div>
-      <div class="chips" id="reasonChips"></div>
-      <input type="text" id="reasonInput" placeholder="理由を入力（任意）" />
-      <div class="row" style="justify-content:flex-end;">
-        <button class="small" id="cancelModalBtn">キャンセル</button>
-        <button class="small primary-sm" id="saveReasonBtn">登録完了</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
   <script>
     const SUPABASE_URL = "https://ymzxajnmpuklpfxtwjaw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_EzkGHdAjlfirGeaYVaTAGA_SQ1r1LO_";
     const USER_ID = "liari1982";
-
-    const LOG_KEY = "punch_only_logs_v10";
-    const SET_KEY = "punch_only_settings_v10";
-    const LATE_CHIPS = ["電車遅延", "体調不良・通院", "私用・家庭都合"];
-    const OT_CHIPS = ["業務対応", "会議延長", "締切対応"];
-    const TYPE_LABELS = { normal: "通常", remote: "在宅", paid_leave: "有給", absent: "欠勤" };
-    const DOW_JP = ["日", "月", "火", "水", "木", "金", "土"];
-
-    const JP_HOLIDAYS = new Set([
-      "2026-01-01", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20",
-      "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06",
-      "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23",
-      "2026-10-12", "2026-11-03", "2026-11-23",
-      "2027-01-01", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-21",
-      "2027-03-22", "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05",
-      "2027-07-19", "2027-08-11", "2027-09-20", "2027-09-23", "2027-10-11",
-      "2027-11-03", "2027-11-23",
-    ]);
-
-    let pending = null;
-    let lastSnapshot = null;
-    let undoTimer = null;
-    let sortOrder = "asc";
-
-    const isSupabaseConfigured = () =>
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("YOUR_PROJECT") &&
-      SUPABASE_ANON_KEY.trim().length > 10 &&
-      !SUPABASE_ANON_KEY.includes("YOUR_ANON_KEY");
-
-    const sbHeaders = {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates",
-    };
-
-    function setSyncPill(text, cls = "") {
-      syncPill.textContent = text;
-      syncPill.className = `sync-pill ${cls}`.trim();
-    }
-
+    const LOG_KEY = "punch_only_logs_v10", SET_KEY = "punch_only_settings_v10";
+    const STAGES = [
+      { lv: 1, name: "タマゴ", minXp: 0, nextXp: 600 },
+      { lv: 2, name: "ヒヨコ", minXp: 600, nextXp: 1800 },
+      { lv: 3, name: "見習いバード", minXp: 1800, nextXp: 3600 },
+      { lv: 4, name: "勤怠マスター", minXp: 3600, nextXp: 6000 },
+      { lv: 5, name: "伝説の鳳凰", minXp: 6000, nextXp: 9999 },
+    ];
+    const toMin = (hm) => { if (!hm) return null; const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
     const pad = (n) => String(n).padStart(2, "0");
     const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const hmStr = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const toMin = (hm) => {
-      if (!hm) return null;
-      const [h, m] = hm.split(":").map(Number);
-      return h * 60 + m;
-    };
-    const toHM = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
-    }
-
-    function applySettingsToInputs(s) {
-      startTime.value = s.startTime || "09:00";
-      endTime.value = s.endTime || "18:00";
-      graceMin.value = s.graceMin ?? 5;
-      breakMin.value = s.breakMin ?? 60;
-      extraHolidays.value = s.extraHolidays || "";
-    }
-
-    function loadSettings() {
-      const s = JSON.parse(localStorage.getItem(SET_KEY) || "{}");
-      applySettingsToInputs(s);
-    }
-
-    function getSettings(saveLocal = true) {
-      const s = {
-        startTime: startTime.value || "09:00",
-        endTime: endTime.value || "18:00",
-        graceMin: Number(graceMin.value || 0),
-        breakMin: Number(breakMin.value || 0),
-        extraHolidays: extraHolidays.value || "",
-      };
-      if (saveLocal) localStorage.setItem(SET_KEY, JSON.stringify(s));
-      return s;
-    }
-
-    const loadLogs = () => JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
-    const saveLogs = (v) => localStorage.setItem(LOG_KEY, JSON.stringify(v));
-
-    async function pushLogToSupabase(row) {
-      if (!isSupabaseConfigured() || !row?.date) return;
-      setSyncPill("同期中…", "warn");
+    async function pull() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?on_conflict=user_id,date`, {
-          method: "POST",
-          headers: sbHeaders,
-          body: JSON.stringify([{
-            user_id: USER_ID,
-            date: row.date,
-            work_type: row.workType || "normal",
-            in_time: row.inTime || "",
-            in_status: row.inStatus || "",
-            in_reason: row.inReason || "",
-            out_time: row.outTime || "",
-            out_status: row.outStatus || "",
-            out_reason: row.outReason || "",
-            updated_at: new Date().toISOString(),
-          }]),
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(USER_ID)}&select=*`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
         });
-        if (!res.ok) throw new Error(String(res.status));
-        setSyncPill("同期済", "ok");
-      } catch {
-        setSyncPill("オフライン/保留", "err");
-      }
-    }
-
-    async function deleteLogFromSupabase(dateKey) {
-      if (!isSupabaseConfigured() || !dateKey) return;
-      try {
-        await fetch(
-          `${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(USER_ID)}&date=eq.${encodeURIComponent(dateKey)}`,
-          { method: "DELETE", headers: sbHeaders }
-        );
+        if (res.ok) {
+          const rows = await res.json();
+          const logs = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
+          for (const r of rows) logs[r.date] = { date: r.date, workType: r.work_type || "normal", inTime: r.in_time || "", outTime: r.out_time || "" };
+          localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+        }
       } catch {}
-    }
-
-    async function pushSettingsToSupabase(s) {
-      if (!isSupabaseConfigured()) return;
-      setSyncPill("同期中…", "warn");
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_settings?on_conflict=user_id`, {
-          method: "POST",
-          headers: sbHeaders,
-          body: JSON.stringify([{
-            user_id: USER_ID,
-            start_time: s.startTime,
-            end_time: s.endTime,
-            grace_min: s.graceMin,
-            break_min: s.breakMin,
-            extra_holidays: s.extraHolidays,
-            updated_at: new Date().toISOString(),
-          }]),
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        setSyncPill("同期済", "ok");
-      } catch {
-        setSyncPill("オフライン/保留", "err");
-      }
-    }
-
-    async function pullFromSupabase(showToast = false) {
-      if (!isSupabaseConfigured()) {
-        setSyncPill("同期：未設定");
-        return;
-      }
-      setSyncPill("同期中…", "warn");
-      try {
-        const [logsRes, setRes] = await Promise.all([
-          fetch(
-            `${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(USER_ID)}&select=*`,
-            { headers: sbHeaders }
-          ),
-          fetch(
-            `${SUPABASE_URL}/rest/v1/attendance_settings?user_id=eq.${encodeURIComponent(USER_ID)}&select=*`,
-            { headers: sbHeaders }
-          ),
-        ]);
-        if (!logsRes.ok || !setRes.ok) throw new Error("fetch failed");
-
-        const remoteLogs = await logsRes.json();
-        const logs = loadLogs();
-        for (const r of remoteLogs) {
-          logs[r.date] = {
-            date: r.date,
-            workType: r.work_type || "normal",
-            inTime: r.in_time || "",
-            inStatus: r.in_status || "",
-            inReason: r.in_reason || "",
-            outTime: r.out_time || "",
-            outStatus: r.out_status || "",
-            outReason: r.out_reason || "",
-          };
-        }
-        saveLogs(logs);
-
-        const remoteSets = await setRes.json();
-        if (remoteSets[0]) {
-          const rs = remoteSets[0];
-          const mergedSet = {
-            startTime: rs.start_time || "09:00",
-            endTime: rs.end_time || "18:00",
-            graceMin: rs.grace_min ?? 5,
-            breakMin: rs.break_min ?? 60,
-            extraHolidays: rs.extra_holidays || "",
-          };
-          localStorage.setItem(SET_KEY, JSON.stringify(mergedSet));
-          applySettingsToInputs(mergedSet);
-        }
-
-        render();
-        setSyncPill("同期済", "ok");
-        if (showToast) toast("Supabaseと同期しました");
-      } catch {
-        setSyncPill("オフライン/保留", "err");
-        if (showToast) toast("同期に失敗しました（ローカル表示中）");
-      }
-    }
-
-    function armUndo(dateKey, prevEntry) {
-      lastSnapshot = { dateKey, prevEntry: prevEntry ? JSON.parse(JSON.stringify(prevEntry)) : null };
-      undoBtn.classList.add("show");
-      clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => {
-        lastSnapshot = null;
-        undoBtn.classList.remove("show");
-      }, 10000);
-    }
-
-    undoBtn.onclick = async () => {
-      if (!lastSnapshot) return;
-      const logs = loadLogs();
-      const key = lastSnapshot.dateKey;
-      if (lastSnapshot.prevEntry) {
-        logs[key] = lastSnapshot.prevEntry;
-        saveLogs(logs);
-        await pushLogToSupabase(logs[key]);
-      } else {
-        delete logs[key];
-        saveLogs(logs);
-        await deleteLogFromSupabase(key);
-      }
-      lastSnapshot = null;
-      undoBtn.classList.remove("show");
-      clearTimeout(undoTimer);
       render();
-      toast("直前の操作を取り消しました");
-    };
-
-    function openModal(type, actualHM, base) {
-      pending = { type, actualHM, base };
-      const isIn = type === "in";
-      modalTitle.textContent = isIn ? "遅刻理由を入力" : "残業理由を入力";
-      modalDesc.textContent = `打刻時刻 ${actualHM}（定時 ${base} 超過）`;
-      reasonChips.innerHTML = "";
-      (isIn ? LATE_CHIPS : OT_CHIPS).forEach((t) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip";
-        b.textContent = t;
-        b.onclick = () => { reasonInput.value = t; };
-        reasonChips.appendChild(b);
-      });
-      reasonInput.value = "";
-      reasonModal.classList.add("open");
-    }
-
-    async function commit(type, time, status, reason = "") {
-      const d = todayStr();
-      const logs = loadLogs();
-      armUndo(d, logs[d]);
-      const row = logs[d] || { date: d, workType: "normal" };
-      if (!row.workType) row.workType = "normal";
-      if (type === "in") { row.inTime = time; row.inStatus = status; row.inReason = reason; }
-      else { row.outTime = time; row.outStatus = status; row.outReason = reason; }
-      logs[d] = row;
-      saveLogs(logs);
-      render();
-      toast(`登録完了（${time}）`);
-      await pushLogToSupabase(row);
-    }
-
-    clockInBtn.onclick = () => {
-      const s = getSettings();
-      const nowHM = hmStr(new Date());
-      if (toMin(nowHM) - toMin(s.startTime) > s.graceMin) openModal("in", nowHM, s.startTime);
-      else commit("in", s.startTime, "on_time");
-    };
-    clockOutBtn.onclick = () => {
-      const s = getSettings();
-      const nowHM = hmStr(new Date());
-      if (toMin(nowHM) - toMin(s.endTime) > s.graceMin) openModal("out", nowHM, s.endTime);
-      else commit("out", s.endTime, "on_time");
-    };
-    cancelModalBtn.onclick = () => { pending = null; reasonModal.classList.remove("open"); };
-    saveReasonBtn.onclick = () => {
-      if (!pending) return;
-      const fallback = pending.type === "in" ? "遅刻" : "残業";
-      commit(pending.type, pending.actualHM, pending.type === "in" ? "late" : "overtime", reasonInput.value.trim() || fallback);
-      pending = null;
-      reasonModal.classList.remove("open");
-    };
-
-    fillFixedBtn.onclick = () => {
-      const s = getSettings();
-      manualIn.value = s.startTime;
-      manualOut.value = s.endTime;
-      toast(`定時（${s.startTime}〜${s.endTime}）をセット`);
-    };
-
-    saveManualBtn.onclick = async () => {
-      const d = manualDate.value;
-      if (!d) return toast("対象日を選んでください");
-      const s = getSettings();
-      const logs = loadLogs();
-      armUndo(d, logs[d]);
-      const prev = logs[d] || { date: d };
-      const isLeave = manualType.value === "paid_leave" || manualType.value === "absent";
-      const inHM = isLeave ? "" : (manualIn.value || prev.inTime || "");
-      const outHM = isLeave ? "" : (manualOut.value || prev.outTime || "");
-      const inStatus = inHM ? (toMin(inHM) - toMin(s.startTime) > s.graceMin ? "late" : "on_time") : "";
-      const outStatus = outHM ? (toMin(outHM) - toMin(s.endTime) > s.graceMin ? "overtime" : "on_time") : "";
-      const reason = manualReason.value.trim();
-
-      const row = {
-        date: d,
-        workType: manualType.value,
-        inTime: inHM,
-        inStatus,
-        inReason: inStatus === "late" ? (reason || prev.inReason || "遅刻") : (prev.inReason || ""),
-        outTime: outHM,
-        outStatus,
-        outReason: outStatus === "overtime" ? (reason || prev.outReason || "残業") : (reason || prev.outReason || ""),
-      };
-      logs[d] = row;
-      saveLogs(logs);
-      manualReason.value = "";
-      render();
-      toast(`${d} を登録しました`);
-      await pushLogToSupabase(row);
-    };
-
-    workTypeSeg.querySelectorAll("button").forEach((btn) => {
-      btn.onclick = async () => {
-        const d = todayStr();
-        const logs = loadLogs();
-        armUndo(d, logs[d]);
-        const row = logs[d] || { date: d };
-        row.workType = btn.dataset.type;
-        logs[d] = row;
-        saveLogs(logs);
-        render();
-        toast(`区分を「${TYPE_LABELS[btn.dataset.type]}」に変更`);
-        await pushLogToSupabase(row);
-      };
-    });
-
-    function getHolidaySet(extraText) {
-      const set = new Set(JP_HOLIDAYS);
-      extraText.split(",").map((s) => s.trim()).filter(Boolean).forEach((d) => set.add(d));
-      return set;
-    }
-
-    function getMissingBusinessDays(month, logs, today, holidaySet) {
-      if (!month) return [];
-      const [y, m] = month.split("-").map(Number);
-      const lastDay = new Date(y, m, 0).getDate();
-      const list = [];
-      for (let day = 1; day <= lastDay; day++) {
-        const d = `${y}-${pad(m)}-${pad(day)}`;
-        if (d > today) break;
-        const dow = new Date(y, m - 1, day).getDay();
-        if (dow === 0 || dow === 6 || holidaySet.has(d)) continue;
-        const r = logs[d];
-        const hasLeave = r && (r.workType === "paid_leave" || r.workType === "absent");
-        const hasPunch = r && (r.inTime || r.outTime);
-        if (!hasLeave && !hasPunch) list.push({ date: d, dow: DOW_JP[dow] });
-      }
-      return sortOrder === "asc" ? list : list.reverse();
-    }
-
-    missingBtn.onclick = () => { missingList.classList.toggle("open"); };
-    pullSyncBtn.onclick = () => pullFromSupabase(true);
-    sortToggleBtn.onclick = () => {
-      sortOrder = sortOrder === "asc" ? "desc" : "asc";
-      sortToggleBtn.textContent = sortOrder === "asc" ? "日付：昇順" : "日付：降順";
-      render();
-    };
-
-    function calcWork(row, breakM) {
-      if (row.workType === "paid_leave" || row.workType === "absent") return 0;
-      const a = toMin(row.inTime), b = toMin(row.outTime);
-      if (a == null || b == null || b <= a) return 0;
-      return Math.max(0, b - a - breakM);
-    }
-
-    function calcOvertimeMin(row, endHM) {
-      if (row.workType === "paid_leave" || row.workType === "absent") return 0;
-      const outMin = toMin(row.outTime);
-      const baseEnd = toMin(endHM);
-      if (outMin == null || baseEnd == null) return 0;
-      return Math.max(0, outMin - baseEnd);
     }
 
     function render() {
-      const now = new Date();
-      const d = todayStr(now);
-      todayText.textContent = d;
-      nowText.textContent = hmStr(now);
-      if (!monthPicker.value) monthPicker.value = d.slice(0, 7);
-      if (!manualDate.value) manualDate.value = d;
+      const s = JSON.parse(localStorage.getItem(SET_KEY) || "{}");
+      const breakM = Number(s.breakMin ?? 60);
+      const logs = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
+      const rows = Object.values(logs);
+      const xp = rows.reduce((sum, r) => {
+        if (r.workType === "paid_leave" || r.workType === "absent") return sum;
+        const a = toMin(r.inTime), b = toMin(r.outTime);
+        return (a == null || b == null || b <= a) ? sum : sum + Math.max(0, b - a - breakM);
+      }, 0);
 
-      const s = getSettings(true);
-      const holidaySet = getHolidaySet(s.extraHolidays);
-      const logs = loadLogs();
-      const t = logs[d];
-      const activeType = t?.workType || "normal";
-      workTypeSeg.querySelectorAll("button").forEach((b) => {
-        b.classList.toggle("active", b.dataset.type === activeType);
-      });
+      let st = STAGES[0];
+      for (const item of STAGES) if (xp >= item.minXp) st = item;
+      const pct = st.lv === 5 ? 100 : Math.min(100, Math.max(0, ((xp - st.minXp) / Math.max(1, st.nextXp - st.minXp)) * 100));
 
-      todayStatus.textContent = t
-        ? `[${TYPE_LABELS[activeType]}] 出勤 ${t.inTime || "--:--"} / 退勤 ${t.outTime || "--:--"}`
-        : "本日の打刻：未登録";
+      const todayRow = logs[todayStr()];
+      let mood = "今日もコツコツ成長中！", sad = false;
+      if (todayRow?.workType === "absent") { mood = "休んじゃった…連続出勤リセット"; sad = true; }
+      else if (todayRow?.workType === "paid_leave") mood = "有給で充電中。明日はまた進もう！";
+      else if (todayRow?.inTime) mood = "出勤バッチリ！この調子！";
 
-      const month = monthPicker.value;
-      const missing = getMissingBusinessDays(month, logs, d, holidaySet);
-      missingBtn.textContent = `未報告 ${missing.length}件`;
-      missingList.innerHTML = missing.length
-        ? missing.map((item) => `
-            <div class="missing-item">
-              <span>${item.date}（${item.dow}）</span>
-              <button class="small" type="button" data-fill-date="${item.date}">手入力へ</button>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:var(--muted);">未報告の営業日はありません。</div>`;
+      let streak = 0;
+      const cur = new Date();
+      for (let i = 0; i < 60; i++) {
+        const r = logs[todayStr(cur)];
+        if (r?.workType === "absent") break;
+        if (r && (r.workType === "paid_leave" || r.inTime || r.outTime)) streak++;
+        else if (todayStr(cur) !== todayStr()) break;
+        cur.setDate(cur.getDate() - 1);
+      }
 
-      missingList.querySelectorAll("[data-fill-date]").forEach((btn) => {
-        btn.onclick = () => {
-          manualDate.value = btn.dataset.fillDate;
-          manualBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          toast(`${btn.dataset.fillDate} を手入力にセット`);
-        };
-      });
-
-      const rows = Object.values(logs)
-        .filter((r) => r.date.startsWith(month))
-        .sort((a, b) => sortOrder === "asc" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
-
-      let days = 0, totalMin = 0, totalOtMin = 0, late = 0, otCount = 0;
-      logBody.innerHTML = "";
-      rows.forEach((r) => {
-        const w = calcWork(r, s.breakMin);
-        const ot = calcOvertimeMin(r, s.endTime);
-        if (r.workType !== "paid_leave" && r.workType !== "absent" && (w > 0 || r.workType === "remote" || r.inTime || r.outTime)) days++;
-        totalMin += w;
-        totalOtMin += ot;
-        if (r.inStatus === "late") late++;
-        if (ot > 0 || r.outStatus === "overtime") otCount++;
-
-        const inB = r.inStatus === "late" ? `<span class="badge warn">遅刻</span>` : r.inTime ? `<span class="badge ok">定時</span>` : "";
-        const outB = ot > 0 ? `<span class="badge danger">残業</span>` : r.outTime ? `<span class="badge ok">定時</span>` : "";
-        const reason = [r.inReason, r.outReason].filter(Boolean).join(" / ") || "-";
-        logBody.insertAdjacentHTML("beforeend", `
-          <tr>
-            <td>${r.date.slice(5)}</td>
-            <td>${TYPE_LABELS[r.workType || "normal"]}</td>
-            <td>${r.inTime || "-"} ${inB}</td>
-            <td>${r.outTime || "-"} ${outB}</td>
-            <td>${w ? toHM(w) : "00:00"}</td>
-            <td>${ot ? `+${toHM(ot)}` : "-"}</td>
-            <td>${reason}</td>
-          </tr>
-        `);
-      });
-      statsBox.innerHTML = `
-        <div class="stat"><div class="k">出勤日数</div><div class="v">${days}日</div></div>
-        <div class="stat"><div class="k">実働合計</div><div class="v">${toHM(totalMin)}</div></div>
-        <div class="stat"><div class="k">残業合計</div><div class="v">${toHM(totalOtMin)}</div></div>
-        <div class="stat"><div class="k">遅刻 / 残業回数</div><div class="v">${late} / ${otCount}</div></div>
-      `;
+      const color = sad ? "#cbd5e1" : (st.lv === 1 ? "#fde68a" : st.lv === 2 ? "#fef08a" : st.lv === 3 ? "#bae6fd" : st.lv === 4 ? "#bbf7d0" : "#fecdd3");
+      const eyes = sad
+        ? `<path d="M35 55 Q41 50 47 55" stroke="#1f2328" stroke-width="3" fill="none"/><path d="M53 55 Q59 50 65 55" stroke="#1f2328" stroke-width="3" fill="none"/><path d="M43 66 Q50 61 57 66" stroke="#1f2328" stroke-width="3" fill="none"/>`
+        : `<circle cx="41" cy="53" r="4" fill="#1f2328"/><circle cx="59" cy="53" r="4" fill="#1f2328"/><path d="M43 62 Q50 69 57 62" stroke="#1f2328" stroke-width="3" fill="none"/>`;
+      stage.innerHTML = `<svg width="140" height="140" viewBox="0 0 100 100"><circle cx="50" cy="56" r="28" fill="${color}" stroke="#1f2328" stroke-width="3"/>${eyes}</svg>`;
+      name.textContent = st.name; lv.textContent = `Lv.${st.lv}`; moodEl = document.getElementById("mood"); moodEl.textContent = mood;
+      fill.style.width = `${pct}%`; xpEl = document.getElementById("xp"); xpEl.textContent = `${xp} XP`;
+      streakEl = document.getElementById("streak"); streakEl.textContent = `${streak}日`;
     }
-
-    exportCsvBtn.onclick = () => {
-      const month = monthPicker.value;
-      const s = getSettings(false);
-      const rows = Object.values(loadLogs())
-        .filter((r) => r.date.startsWith(month))
-        .sort((a, b) => a.date.localeCompare(b.date));
-      const lines = ["日付,区分,出勤,出勤区分,出勤理由,退勤,退勤区分,退勤理由,実働,残業"];
-      rows.forEach((r) => {
-        const ot = calcOvertimeMin(r, s.endTime);
-        const vals = [
-          r.date, TYPE_LABELS[r.workType || "normal"], r.inTime || "", r.inStatus || "", r.inReason || "",
-          r.outTime || "", r.outStatus || "", r.outReason || "", toHM(calcWork(r, s.breakMin)), ot ? toHM(ot) : "00:00",
-        ].map((v) => `"${String(v).replaceAll('"', '""')}"`);
-        lines.push(vals.join(","));
-      });
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `attendance_${month}.csv`; a.click();
-      URL.revokeObjectURL(url);
-      toast("CSVを出力しました");
-    };
-
-    monthPicker.addEventListener("change", render);
-    ["startTime", "endTime", "graceMin", "breakMin", "extraHolidays"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", async () => {
-        const s = getSettings(true);
-        render();
-        await pushSettingsToSupabase(s);
-      });
-    });
-
-    loadSettings();
-    render();
-    pullFromSupabase(false);
-    setInterval(() => { nowText.textContent = hmStr(); }, 15000);
+    syncBtn.onclick = pull;
+    render(); pull();
   </script>
 </body>
 </html>
