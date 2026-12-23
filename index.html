@@ -15,6 +15,8 @@
     .hero { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 18px; display: grid; gap: 14px; }
     .meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; gap: 8px; }
     .meta-right { display: flex; align-items: center; gap: 8px; }
+    .user-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .user-bar input { width: 170px; border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: 12px; }
     .pet-link {
       font-size: 12px; font-weight: 700; text-decoration: none;
       padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
@@ -82,6 +84,11 @@
           <a class="pet-link" href="./pet.html">育成へ</a>
           <span class="sync-pill" id="syncPill">同期：未設定</span>
         </div>
+      </div>
+      <div class="user-bar">
+        <span>ユーザーID:</span>
+        <input type="text" id="userIdInput" placeholder="例: liari1982" />
+        <button class="small" id="saveUserIdBtn" type="button">切替</button>
       </div>
       <div class="punch-grid">
         <button class="punch-btn btn-in" id="clockInBtn">出勤</button>
@@ -181,10 +188,16 @@
   <script>
     const SUPABASE_URL = "https://ymzxajnmpuklpfxtwjaw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_EzkGHdAjlfirGeaYVaTAGA_SQ1r1LO_";
-    const USER_ID = "liari1982";
+    const DEFAULT_USER_ID = "liari1982";
+    const ACTIVE_USER_KEY = "punch_only_active_user_v10";
 
-    const LOG_KEY = "punch_only_logs_v10";
-    const SET_KEY = "punch_only_settings_v10";
+    function getUserId() {
+      const saved = (localStorage.getItem(ACTIVE_USER_KEY) || "").trim();
+      return saved || DEFAULT_USER_ID;
+    }
+    const logKey = () => `punch_only_logs_v10_${getUserId()}`;
+    const setKey = () => `punch_only_settings_v10_${getUserId()}`;
+
     const LATE_CHIPS = ["電車遅延", "体調不良・通院", "私用・家庭都合"];
     const OT_CHIPS = ["業務対応", "会議延長", "締切対応"];
     const TYPE_LABELS = { normal: "通常", remote: "在宅", paid_leave: "有給", absent: "欠勤" };
@@ -220,26 +233,27 @@
       startTime.value = s.startTime || "09:00"; endTime.value = s.endTime || "18:00";
       graceMin.value = s.graceMin ?? 5; breakMin.value = s.breakMin ?? 60; extraHolidays.value = s.extraHolidays || "";
     }
-    function loadSettings() { applySettingsToInputs(JSON.parse(localStorage.getItem(SET_KEY) || "{}")); }
+    function loadSettings() { applySettingsToInputs(JSON.parse(localStorage.getItem(setKey()) || "{}")); }
     function getSettings(saveLocal = true) {
       const s = {
         startTime: startTime.value || "09:00", endTime: endTime.value || "18:00",
         graceMin: Number(graceMin.value || 0), breakMin: Number(breakMin.value || 0), extraHolidays: extraHolidays.value || "",
       };
-      if (saveLocal) localStorage.setItem(SET_KEY, JSON.stringify(s));
+      if (saveLocal) localStorage.setItem(setKey(), JSON.stringify(s));
       return s;
     }
-    const loadLogs = () => JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
-    const saveLogs = (v) => localStorage.setItem(LOG_KEY, JSON.stringify(v));
+    const loadLogs = () => JSON.parse(localStorage.getItem(logKey()) || "{}");
+    const saveLogs = (v) => localStorage.setItem(logKey(), JSON.stringify(v));
 
     async function pushLogToSupabase(row) {
       if (!isSupabaseConfigured() || !row?.date) return;
+      const uid = getUserId();
       setSyncPill("同期中…", "warn");
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?on_conflict=user_id,date`, {
           method: "POST", headers: sbHeaders,
           body: JSON.stringify([{
-            user_id: USER_ID, date: row.date, work_type: row.workType || "normal",
+            user_id: uid, date: row.date, work_type: row.workType || "normal",
             in_time: row.inTime || "", in_status: row.inStatus || "", in_reason: row.inReason || "",
             out_time: row.outTime || "", out_status: row.outStatus || "", out_reason: row.outReason || "",
             updated_at: new Date().toISOString(),
@@ -251,15 +265,17 @@
     }
     async function deleteLogFromSupabase(dateKey) {
       if (!isSupabaseConfigured() || !dateKey) return;
-      try { await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(USER_ID)}&date=eq.${encodeURIComponent(dateKey)}`, { method: "DELETE", headers: sbHeaders }); } catch {}
+      const uid = getUserId();
+      try { await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(uid)}&date=eq.${encodeURIComponent(dateKey)}`, { method: "DELETE", headers: sbHeaders }); } catch {}
     }
     async function pushSettingsToSupabase(s) {
       if (!isSupabaseConfigured()) return;
+      const uid = getUserId();
       setSyncPill("同期中…", "warn");
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_settings?on_conflict=user_id`, {
           method: "POST", headers: sbHeaders,
-          body: JSON.stringify([{ user_id: USER_ID, start_time: s.startTime, end_time: s.endTime, grace_min: s.graceMin, break_min: s.breakMin, extra_holidays: s.extraHolidays, updated_at: new Date().toISOString() }]),
+          body: JSON.stringify([{ user_id: uid, start_time: s.startTime, end_time: s.endTime, grace_min: s.graceMin, break_min: s.breakMin, extra_holidays: s.extraHolidays, updated_at: new Date().toISOString() }]),
         });
         if (!res.ok) throw new Error(String(res.status));
         setSyncPill("同期済", "ok");
@@ -267,11 +283,12 @@
     }
     async function pullFromSupabase(showToast = false) {
       if (!isSupabaseConfigured()) { setSyncPill("同期：未設定"); return; }
+      const uid = getUserId();
       setSyncPill("同期中…", "warn");
       try {
         const [logsRes, setRes] = await Promise.all([
-          fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(USER_ID)}&select=*`, { headers: sbHeaders }),
-          fetch(`${SUPABASE_URL}/rest/v1/attendance_settings?user_id=eq.${encodeURIComponent(USER_ID)}&select=*`, { headers: sbHeaders }),
+          fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?user_id=eq.${encodeURIComponent(uid)}&select=*`, { headers: sbHeaders }),
+          fetch(`${SUPABASE_URL}/rest/v1/attendance_settings?user_id=eq.${encodeURIComponent(uid)}&select=*`, { headers: sbHeaders }),
         ]);
         if (!logsRes.ok || !setRes.ok) throw new Error("fetch failed");
         const remoteLogs = await logsRes.json();
@@ -284,13 +301,22 @@
         if (remoteSets[0]) {
           const rs = remoteSets[0];
           const mergedSet = { startTime: rs.start_time || "09:00", endTime: rs.end_time || "18:00", graceMin: rs.grace_min ?? 5, breakMin: rs.break_min ?? 60, extraHolidays: rs.extra_holidays || "" };
-          localStorage.setItem(SET_KEY, JSON.stringify(mergedSet));
+          localStorage.setItem(setKey(), JSON.stringify(mergedSet));
           applySettingsToInputs(mergedSet);
         }
         render(); setSyncPill("同期済", "ok");
-        if (showToast) toast("Supabaseと同期しました");
+        if (showToast) toast(`${uid} と同期しました`);
       } catch { setSyncPill("オフライン/保留", "err"); if (showToast) toast("同期に失敗しました（ローカル表示中）"); }
     }
+
+    saveUserIdBtn.onclick = async () => {
+      const nextId = userIdInput.value.trim() || DEFAULT_USER_ID;
+      localStorage.setItem(ACTIVE_USER_KEY, nextId);
+      userIdInput.value = nextId;
+      loadSettings();
+      render();
+      await pullFromSupabase(true);
+    };
 
     function armUndo(dateKey, prevEntry) {
       lastSnapshot = { dateKey, prevEntry: prevEntry ? JSON.parse(JSON.stringify(prevEntry)) : null };
@@ -403,12 +429,13 @@
       const lines = ["日付,区分,出勤,出勤区分,出勤理由,退勤,退勤区分,退勤理由,実働,残業"];
       rows.forEach((r) => { const ot = calcOvertimeMin(r, s.endTime); lines.push([r.date, TYPE_LABELS[r.workType || "normal"], r.inTime || "", r.inStatus || "", r.inReason || "", r.outTime || "", r.outStatus || "", r.outReason || "", toHM(calcWork(r, s.breakMin)), ot ? toHM(ot) : "00:00"].map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")); });
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = url; a.download = `attendance_${month}.csv`; a.click(); URL.revokeObjectURL(url); toast("CSVを出力しました");
+      a.href = url; a.download = `attendance_${getUserId()}_${month}.csv`; a.click(); URL.revokeObjectURL(url); toast("CSVを出力しました");
     };
     monthPicker.addEventListener("change", render);
     ["startTime", "endTime", "graceMin", "breakMin", "extraHolidays"].forEach((id) => {
       document.getElementById(id).addEventListener("change", async () => { const s = getSettings(true); render(); await pushSettingsToSupabase(s); });
     });
+    userIdInput.value = getUserId();
     loadSettings(); render(); pullFromSupabase(false);
     setInterval(() => { nowText.textContent = hmStr(); }, 15000);
   </script>
